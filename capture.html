@@ -1,0 +1,46 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Capture Location & Photo</title>
+</head>
+<body>
+    <h2>Capture Location and Photo</h2>
+    <button onclick="startCapture()">Start</button>
+    <video id="video" width="320" height="240" autoplay></video>
+    <canvas id="canvas" width="320" height="240" style="display:none;"></canvas>
+    <p id="location"></p>
+    <script>
+        async function startCapture() {
+            // Get Location
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition((position) => {
+                    document.getElementById('location').innerText =
+                        `Latitude: ${position.coords.latitude}, Longitude: ${position.coords.longitude}`;
+                });
+            }
+
+            // Access Front Camera
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: "user" }
+                });
+                const video = document.getElementById('video');
+                video.srcObject = stream;
+
+                // Capture photo after 3 seconds
+                setTimeout(() => {
+                    const canvas = document.getElementById('canvas');
+                    const context = canvas.getContext('2d');
+                    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+                    const photoData = canvas.toDataURL('image/png');
+                    console.log("Photo captured:", photoData);
+                    alert("Photo captured! Check console for Base64 data.");
+                }, 3000);
+            } catch (err) {
+                console.error("Error accessing camera:", err);
+            }
+        }
+    </script>
+</body>
+</html>
